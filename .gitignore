@@ -1,0 +1,52 @@
+# Java
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+
+# Build outputs
+/target/
+/build/
+/out/
+/bin/
+
+# IntelliJ / IDEA
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# Eclipse
+.project
+.classpath
+.settings/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temp
+*.tmp
+*.swp
+*.swo
+
+# Node (if ever added)
+node_modules/
+
+# macOS / Windows misc
+.AppleDouble
+.LSOverride
+
+# Gradle
+.gradle/
+
+# Maven
+.mvn/
+
+# JavaFX native libs (if added)
+javafx-sdk/
