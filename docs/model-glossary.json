@@ -1,0 +1,34 @@
+{
+  "version": "0.1.0",
+  "models": {
+    "Player": {
+      "username": "string",
+      "level": "number",
+      "gameLevel": "number",
+      "rank": "string",
+      "tier": "string",
+      "experience": "number",
+      "credits": "number",
+      "health": "number",
+      "defeatedMonsters": "number"
+    },
+    "Inventory": {
+      "potions": "string[]",
+      "ingredients": "string[]"
+    },
+    "QuestLedger": {
+      "active": "string[]",
+      "completed": "string[]"
+    },
+    "CombatSummary": {
+      "defeatedMonsters": "number",
+      "gameLevel": "number",
+      "health": "number",
+      "credits": "number"
+    },
+    "CraftingAction": {
+      "action": "string",
+      "status": "string"
+    }
+  }
+}

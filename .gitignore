@@ -10,6 +10,14 @@
 /build/
 /out/
 /bin/
+/frontend/bin/
+/frontend/out/
+/frontend/build/
+/frontend/target/
+/backend/bin/
+/backend/out/
+/backend/build/
+/backend/target/
 
 # IntelliJ / IDEA
 .idea/

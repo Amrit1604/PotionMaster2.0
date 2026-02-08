@@ -1,0 +1,159 @@
+{
+  "service": "PotionMaster API",
+  "version": "0.1.0",
+  "baseUrl": "http://localhost:5050/api",
+  "auth": {
+    "type": "bearer",
+    "header": "Authorization",
+    "format": "Bearer <token>"
+  },
+  "endpoints": [
+    {
+      "path": "/health",
+      "method": "GET",
+      "authRequired": false,
+      "request": null,
+      "response": {
+        "status": "ok",
+        "service": "PotionMaster"
+      }
+    },
+    {
+      "path": "/register",
+      "method": "POST",
+      "authRequired": false,
+      "request": {
+        "username": "string",
+        "password": "string"
+      },
+      "response": {
+        "status": "registered"
+      }
+    },
+    {
+      "path": "/login",
+      "method": "POST",
+      "authRequired": false,
+      "request": {
+        "username": "string",
+        "password": "string"
+      },
+      "response": {
+        "token": "string",
+        "username": "string",
+        "expiresAt": 0
+      }
+    },
+    {
+      "path": "/logout",
+      "method": "POST",
+      "authRequired": true,
+      "request": null,
+      "response": {
+        "status": "logged_out"
+      }
+    },
+    {
+      "path": "/refresh",
+      "method": "POST",
+      "authRequired": true,
+      "request": null,
+      "response": {
+        "token": "string",
+        "expiresAt": 0
+      }
+    },
+    {
+      "path": "/profile",
+      "method": "GET",
+      "authRequired": true,
+      "request": null,
+      "response": {
+        "username": "string",
+        "level": 1,
+        "gameLevel": 1,
+        "rank": "string",
+        "tier": "string",
+        "experience": 0,
+        "credits": 0,
+        "health": 100
+      }
+    },
+    {
+      "path": "/potions",
+      "method": "GET",
+      "authRequired": true,
+      "request": null,
+      "response": {
+        "potions": []
+      }
+    },
+    {
+      "path": "/quests",
+      "method": "GET",
+      "authRequired": true,
+      "request": null,
+      "response": {
+        "active": [],
+        "completed": []
+      }
+    },
+    {
+      "path": "/inventory",
+      "method": "GET",
+      "authRequired": true,
+      "request": null,
+      "response": {
+        "potions": [],
+        "ingredients": []
+      }
+    },
+    {
+      "path": "/ingredients",
+      "method": "GET",
+      "authRequired": true,
+      "request": null,
+      "response": {
+        "ingredients": []
+      }
+    },
+    {
+      "path": "/stats",
+      "method": "GET",
+      "authRequired": true,
+      "request": null,
+      "response": {
+        "level": 1,
+        "gameLevel": 1,
+        "experience": 0,
+        "credits": 0,
+        "health": 100,
+        "defeatedMonsters": 0,
+        "potionsCount": 0
+      }
+    },
+    {
+      "path": "/combat/summary",
+      "method": "GET",
+      "authRequired": true,
+      "request": null,
+      "response": {
+        "defeatedMonsters": 0,
+        "gameLevel": 1,
+        "health": 100,
+        "credits": 0
+      }
+    },
+    {
+      "path": "/craft",
+      "method": "POST",
+      "authRequired": true,
+      "request": {
+        "action": "string"
+      },
+      "response": {
+        "status": "string"
+      }
+    }
+  ]
+}

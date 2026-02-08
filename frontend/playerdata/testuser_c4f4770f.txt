@@ -1,0 +1,9 @@
+username=testuser_c4f4770f
+password=7e6e0c3079a08c5cc6036789b57e951f65f82383913ba1a49ae992544f1b4b6e
+level=1
+GameLevel=1
+rank=Novice Alchemist
+tier=Initiation Tier
+experience=0
+credits=50
+health=100
