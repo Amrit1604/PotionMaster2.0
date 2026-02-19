@@ -16,6 +16,11 @@ public class QuestManager {
         availableQuests = new MapLinkedList<>();
         initializeQuests();
     }
+
+    public void resetProgress() {
+        activeQuests.clear();
+        completedQuests.clear();
+    }
     
     private void initializeQuests() {
         // Combat quests
@@ -141,5 +146,13 @@ public class QuestManager {
     
     public Quest getQuestById(String id) {
         return availableQuests.get(id);
+    }
+
+    public ArrayList<Quest> getAvailableQuests() {
+        ArrayList<Quest> quests = new ArrayList<>();
+        for (Quest quest : availableQuests.values()) {
+            quests.add(quest);
+        }
+        return quests;
     }
 }

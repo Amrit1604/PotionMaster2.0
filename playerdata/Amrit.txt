@@ -7,3 +7,4 @@ tier=Initiation Tier
 experience=0
 credits=50
 health=100
+defeatedMonsters=0

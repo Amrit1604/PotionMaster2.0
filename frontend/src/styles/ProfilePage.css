@@ -1,0 +1,358 @@
+/* ═══════════════════════════════════════════
+   👤 PROFILE PAGE - Character Sheet
+   Purple & Silver • Heroic Aesthetic
+   ═══════════════════════════════════════════ */
+
+.profile-page {
+  position: relative;
+  min-height: 100vh;
+  padding: 30px 4vw 120px;
+  z-index: 2;
+}
+
+/* ── Header ── */
+.profile-header {
+  text-align: center;
+  margin-bottom: 40px;
+  animation: profFadeIn 0.8s ease;
+}
+
+@keyframes profFadeIn {
+  from { opacity: 0; transform: translateY(-30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.profile-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(32px, 5vw, 56px);
+  margin: 0;
+  background: linear-gradient(135deg, #c084fc, #818cf8, #a78bfa, #e0b3ff);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 20px rgba(167, 139, 250, 0.7));
+  animation: profGrad 4s ease infinite;
+}
+
+@keyframes profGrad {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+.profile-subtitle {
+  font-family: 'MedievalSharp', serif;
+  font-size: 16px;
+  color: rgba(167, 139, 250, 0.8);
+  letter-spacing: 2px;
+  margin-top: 8px;
+}
+
+/* ── Main Layout ── */
+.profile-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+@media (max-width: 800px) { .profile-layout { grid-template-columns: 1fr; } }
+
+/* ── Panels ── */
+.prof-panel {
+  background: linear-gradient(160deg, rgba(15, 8, 30, 0.92), rgba(25, 15, 40, 0.88));
+  border: 2px solid rgba(167, 139, 250, 0.2);
+  border-radius: 20px;
+  padding: 28px;
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.7),
+    inset 0 0 40px rgba(167, 139, 250, 0.04);
+  animation: profPanelEnter 0.5s ease both;
+}
+
+.prof-panel:nth-child(2) { animation-delay: 0.15s; }
+.prof-panel:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes profPanelEnter {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.prof-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(167, 139, 250, 0.15);
+}
+
+.prof-panel-header .panel-icon { font-size: 28px; }
+
+.prof-panel-header h2 {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 20px;
+  color: #c084fc;
+  text-shadow: 0 0 12px rgba(192, 132, 252, 0.5);
+}
+
+/* ── Character Card ── */
+.character-card {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.char-avatar-frame {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 20px;
+}
+
+.char-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2a1a4e, #3d2a6e);
+  border: 3px solid rgba(167, 139, 250, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56px;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 25px rgba(167, 139, 250, 0.3);
+}
+
+.char-avatar-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: #c084fc;
+  border-right-color: rgba(167, 139, 250, 0.5);
+  animation: charRing 3s linear infinite;
+}
+
+@keyframes charRing {
+  to { transform: rotate(360deg); }
+}
+
+.char-username {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 24px;
+  color: #e0d0ff;
+  margin-bottom: 6px;
+}
+
+.char-rank {
+  font-family: 'MedievalSharp', serif;
+  font-size: 14px;
+  color: rgba(167, 139, 250, 0.8);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  background: rgba(167, 139, 250, 0.1);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: 20px;
+  display: inline-block;
+}
+
+.char-tier {
+  margin-top: 12px;
+  font-size: 16px;
+  color: rgba(255, 236, 209, 0.7);
+}
+
+.char-tier strong { color: #ffd700; font-family: 'Cinzel', serif; }
+
+/* ── Stat Bars ── */
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 8px 0;
+}
+
+.stat-icon { font-size: 22px; width: 30px; text-align: center; }
+
+.stat-info { flex: 1; }
+
+.stat-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'MedievalSharp', serif;
+  font-size: 13px;
+  color: rgba(255, 236, 209, 0.7);
+  margin-bottom: 6px;
+}
+
+.stat-label .stat-value { color: #e0d0ff; font-weight: 700; }
+
+.stat-bar-track {
+  height: 10px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(167, 139, 250, 0.15);
+}
+
+.stat-bar-fill {
+  height: 100%;
+  border-radius: 8px;
+  transition: width 1s ease;
+  animation: statBarGlow 2s ease infinite;
+}
+
+.stat-bar-fill.health { background: linear-gradient(90deg, #dc2626, #ef4444, #f87171); }
+.stat-bar-fill.xp     { background: linear-gradient(90deg, #16a34a, #22c55e, #4ade80); }
+.stat-bar-fill.gold    { background: linear-gradient(90deg, #d97706, #f59e0b, #fbbf24); }
+.stat-bar-fill.level   { background: linear-gradient(90deg, #7c3aed, #a78bfa, #c4b5fd); }
+
+@keyframes statBarGlow {
+  0%, 100% { filter: brightness(1); }
+  50%      { filter: brightness(1.2); }
+}
+
+/* ── Session Info ── */
+.session-info {
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  border: 1px solid rgba(167, 139, 250, 0.12);
+  margin-top: 16px;
+}
+
+.session-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 13px;
+  color: rgba(255, 236, 209, 0.6);
+}
+
+.session-row strong { color: #c084fc; }
+
+/* ── Auth Section ── */
+.prof-auth-section {
+  margin-top: 24px;
+  grid-column: 1 / -1;
+}
+
+.prof-auth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 700px) { .prof-auth-grid { grid-template-columns: 1fr; } }
+
+.prof-auth-card {
+  background: rgba(10, 5, 20, 0.7);
+  border: 2px solid rgba(167, 139, 250, 0.15);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.prof-auth-card h3 {
+  font-family: 'Cinzel', serif;
+  color: #c084fc;
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+.prof-input {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(167, 139, 250, 0.2);
+  border-radius: 10px;
+  color: #e0d0ff;
+  font-family: 'MedievalSharp', serif;
+  font-size: 14px;
+  margin-bottom: 12px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  box-sizing: border-box;
+}
+
+.prof-input:focus {
+  outline: none;
+  border-color: rgba(167, 139, 250, 0.6);
+  box-shadow: 0 0 20px rgba(167, 139, 250, 0.2);
+}
+
+.prof-submit-btn {
+  width: 100%;
+  padding: 14px;
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.3), rgba(192, 132, 252, 0.2));
+  border: 2px solid rgba(167, 139, 250, 0.5);
+  color: #c084fc;
+}
+
+.prof-submit-btn:hover {
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.5), rgba(192, 132, 252, 0.4));
+  box-shadow: 0 8px 30px rgba(167, 139, 250, 0.4);
+  transform: translateY(-2px);
+}
+
+.prof-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.prof-logout-btn {
+  width: 100%;
+  padding: 14px;
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  letter-spacing: 2px;
+  background: rgba(220, 20, 60, 0.15);
+  border: 2px solid rgba(220, 20, 60, 0.4);
+  border-radius: 12px;
+  color: #ff6b6b;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 24px;
+}
+
+.prof-logout-btn:hover {
+  background: rgba(220, 20, 60, 0.3);
+  box-shadow: 0 4px 20px rgba(220, 20, 60, 0.3);
+}
+
+/* ── Error / Auth Status ── */
+.prof-error {
+  padding: 12px 16px;
+  background: rgba(220, 20, 60, 0.15);
+  border: 1px solid rgba(220, 20, 60, 0.4);
+  border-radius: 10px;
+  color: #ff6b6b;
+  font-size: 14px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.prof-auth-status {
+  padding: 12px 16px;
+  background: rgba(50, 205, 50, 0.1);
+  border: 1px solid rgba(50, 205, 50, 0.3);
+  border-radius: 10px;
+  color: #7fff7f;
+  font-size: 14px;
+  text-align: center;
+  margin-bottom: 16px;
+}

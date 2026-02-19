@@ -1,27 +1,21 @@
 $ErrorActionPreference = 'Stop'
 
-$sourceRoot = Join-Path $PSScriptRoot '..\backend\src'
-$binRoot = Join-Path $PSScriptRoot '..\backend\bin'
-$servicePath = Join-Path $sourceRoot 'game\GameService.java'
+$repoRoot = Join-Path $PSScriptRoot '..'
+$backendPom = Join-Path $repoRoot 'backend\pom.xml'
+$servicePath = Join-Path $repoRoot 'backend\src\game\GameService.java'
 
 if (-not (Test-Path $servicePath)) {
   Write-Error "Missing GameService.java at $servicePath"
 }
 
-$javac = Get-Command javac -ErrorAction SilentlyContinue
-if (-not $javac) {
-  Write-Error 'javac not found. Install a JDK to run backend tests.'
+$mvn = Get-Command mvn -ErrorAction SilentlyContinue
+if (-not $mvn) {
+  Write-Error 'mvn not found. Install Maven to run backend tests.'
 }
 
-if (-not (Test-Path $binRoot)) {
-  New-Item -ItemType Directory -Path $binRoot | Out-Null
-}
-
-$javaFiles = Get-ChildItem -Path $sourceRoot -Filter *.java -Recurse | ForEach-Object { $_.FullName }
-
-& $javac.Source -d $binRoot $javaFiles
+& $mvn.Source -f $backendPom compile -q
 if ($LASTEXITCODE -ne 0) {
-  Write-Error 'Java compilation failed.'
+  Write-Error 'Maven compilation failed.'
 }
 
-Write-Host 'Step 1.1 GameService compile passed.'
+Write-Host 'Step 1.1 GameService compile passed (Maven).'

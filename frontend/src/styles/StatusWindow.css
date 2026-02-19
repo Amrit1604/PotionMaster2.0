@@ -1,0 +1,505 @@
+/* Solo Leveling Style Status Window */
+.status-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 9998;
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.3s ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.status-window {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px;
+  max-width: 90vw;
+  max-height: 85vh;
+  background: linear-gradient(135deg, rgba(10, 15, 35, 0.98) 0%, rgba(20, 25, 50, 0.98) 100%);
+  border: 3px solid rgba(100, 180, 255, 0.6);
+  border-radius: 15px;
+  box-shadow: 
+    0 0 50px rgba(100, 180, 255, 0.5),
+    inset 0 0 30px rgba(100, 180, 255, 0.1),
+    0 20px 60px rgba(0, 0, 0, 0.7);
+  z-index: 9999;
+  overflow: hidden;
+  animation: status-window-entrance 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes status-window-entrance {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* Header */
+.status-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 25px;
+  background: linear-gradient(135deg, rgba(100, 180, 255, 0.15) 0%, rgba(50, 100, 200, 0.15) 100%);
+  border-bottom: 2px solid rgba(100, 180, 255, 0.3);
+}
+
+.status-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.status-label {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 15px rgba(100, 180, 255, 1);
+  letter-spacing: 2px;
+}
+
+.status-subtitle {
+  font-family: 'MedievalSharp', cursive;
+  font-size: 12px;
+  color: rgba(200, 220, 255, 0.7);
+  letter-spacing: 1px;
+}
+
+.status-close {
+  background: rgba(255, 100, 100, 0.2);
+  border: 2px solid rgba(255, 100, 100, 0.4);
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-close:hover {
+  background: rgba(255, 100, 100, 0.4);
+  transform: scale(1.1);
+  box-shadow: 0 0 15px rgba(255, 100, 100, 0.6);
+}
+
+.status-glow-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100px;
+  background: radial-gradient(ellipse at top, rgba(100, 180, 255, 0.3) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Character Info */
+.status-character {
+  display: flex;
+  gap: 20px;
+  padding: 25px;
+  border-bottom: 1px solid rgba(100, 180, 255, 0.2);
+}
+
+.status-avatar {
+  position: relative;
+}
+
+.avatar-frame {
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(135deg, rgba(100, 180, 255, 0.2) 0%, rgba(50, 100, 200, 0.2) 100%);
+  border: 3px solid rgba(100, 180, 255, 0.6);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px rgba(100, 180, 255, 0.4);
+}
+
+.avatar-emoji {
+  font-size: 60px;
+  filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.6));
+}
+
+.rank-badge {
+  position: absolute;
+  bottom: -10px;
+  right: -10px;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, rgba(10, 15, 35, 0.95) 0%, rgba(20, 25, 50, 0.95) 100%);
+  border: 3px solid #ffd700;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 0 15px currentColor;
+  animation: rank-pulse 2s ease-in-out infinite;
+}
+
+@keyframes rank-pulse {
+  0%, 100% { box-shadow: 0 0 15px currentColor; }
+  50% { box-shadow: 0 0 25px currentColor; }
+}
+
+.status-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.char-name {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(100, 180, 255, 0.8);
+}
+
+.char-title {
+  font-family: 'MedievalSharp', cursive;
+  font-size: 14px;
+  color: #ffd700;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+  letter-spacing: 1px;
+}
+
+.char-level {
+  font-family: 'Philosopher', sans-serif;
+  font-size: 16px;
+  color: rgba(200, 220, 255, 0.9);
+}
+
+.xp-bar-container {
+  margin-top: 5px;
+}
+
+.xp-bar-bg {
+  width: 100%;
+  height: 10px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(100, 180, 255, 0.3);
+  border-radius: 5px;
+  overflow: hidden;
+  position: relative;
+}
+
+.xp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1e90ff 0%, #00bfff 100%);
+  box-shadow: 0 0 10px rgba(30, 144, 255, 0.6);
+  transition: width 0.5s ease-out;
+  position: relative;
+}
+
+.xp-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
+  animation: xp-shimmer 2s linear infinite;
+}
+
+@keyframes xp-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+.xp-text {
+  font-family: 'Philosopher', sans-serif;
+  font-size: 11px;
+  color: rgba(200, 220, 255, 0.8);
+  margin-top: 3px;
+}
+
+/* HP/MP Vitals */
+.status-vitals {
+  padding: 20px 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-bottom: 1px solid rgba(100, 180, 255, 0.2);
+}
+
+.vital-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.vital-label {
+  font-family: 'Philosopher', sans-serif;
+  font-size: 14px;
+  color: #fff;
+  min-width: 60px;
+  text-shadow: 0 0 5px currentColor;
+}
+
+.vital-bar {
+  flex: 1;
+  height: 24px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 2px solid rgba(100, 180, 255, 0.3);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+}
+
+.vital-fill {
+  height: 100%;
+  transition: width 0.5s ease-out;
+  position: relative;
+}
+
+.hp-bar .vital-fill {
+  background: linear-gradient(90deg, #ff4444 0%, #ff6666 100%);
+  box-shadow: inset 0 0 10px rgba(255, 100, 100, 0.6);
+}
+
+.mp-bar .vital-fill {
+  background: linear-gradient(90deg, #4444ff 0%, #6666ff 100%);
+  box-shadow: inset 0 0 10px rgba(100, 100, 255, 0.6);
+}
+
+.vital-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Philosopher', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+  z-index: 1;
+}
+
+/* Tabs */
+.status-tabs {
+  display: flex;
+  border-bottom: 2px solid rgba(100, 180, 255, 0.3);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.status-tab {
+  flex: 1;
+  padding: 15px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-family: 'MedievalSharp', cursive;
+  font-size: 13px;
+  color: rgba(200, 220, 255, 0.6);
+  cursor: pointer;
+  transition: all 0.3s;
+  letter-spacing: 1px;
+}
+
+.status-tab:hover {
+  color: rgba(200, 220, 255, 0.9);
+  background: rgba(100, 180, 255, 0.05);
+}
+
+.status-tab.active {
+  color: #fff;
+  border-bottom-color: #1e90ff;
+  background: rgba(100, 180, 255, 0.1);
+  text-shadow: 0 0 10px rgba(100, 180, 255, 0.8);
+}
+
+/* Content */
+.status-content {
+  padding: 25px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.status-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.status-content::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+}
+
+.status-content::-webkit-scrollbar-thumb {
+  background: rgba(100, 180, 255, 0.4);
+  border-radius: 4px;
+}
+
+.status-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 180, 255, 0.6);
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  background: linear-gradient(135deg, rgba(100, 180, 255, 0.1) 0%, rgba(50, 100, 200, 0.1) 100%);
+  border: 2px solid rgba(100, 180, 255, 0.3);
+  border-radius: 10px;
+  transition: all 0.3s;
+}
+
+.stat-item:hover {
+  border-color: rgba(100, 180, 255, 0.6);
+  box-shadow: 0 0 15px rgba(100, 180, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+.stat-icon {
+  font-size: 32px;
+  filter: drop-shadow(0 0 8px rgba(100, 180, 255, 0.6));
+}
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-name {
+  font-family: 'MedievalSharp', cursive;
+  font-size: 13px;
+  color: rgba(200, 220, 255, 0.8);
+  margin-bottom: 3px;
+}
+
+.stat-value {
+  font-family: 'Philosopher', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(100, 180, 255, 0.6);
+}
+
+/* Titles List */
+.titles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.title-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  background: rgba(100, 180, 255, 0.05);
+  border: 2px solid rgba(100, 180, 255, 0.2);
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.title-item.unlocked {
+  border-color: rgba(255, 215, 0, 0.5);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+}
+
+.title-item.locked {
+  opacity: 0.5;
+}
+
+.title-item:hover {
+  transform: translateX(5px);
+}
+
+.title-name {
+  font-family: 'MedievalSharp', cursive;
+  font-size: 14px;
+  color: #fff;
+}
+
+.title-date {
+  font-family: 'Philosopher', sans-serif;
+  font-size: 11px;
+  color: rgba(200, 220, 255, 0.7);
+}
+
+/* Skills List */
+.skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.skill-item {
+  padding: 15px;
+  background: rgba(100, 180, 255, 0.05);
+  border: 2px solid rgba(100, 180, 255, 0.3);
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.skill-item.unlocked {
+  border-color: rgba(50, 205, 50, 0.5);
+}
+
+.skill-item.locked {
+  opacity: 0.5;
+}
+
+.skill-item:hover {
+  border-color: rgba(100, 180, 255, 0.6);
+  box-shadow: 0 0 15px rgba(100, 180, 255, 0.2);
+}
+
+.skill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.skill-name {
+  font-family: 'MedievalSharp', cursive;
+  font-size: 14px;
+  color: #fff;
+}
+
+.skill-level {
+  font-family: 'Philosopher', sans-serif;
+  font-size: 12px;
+  color: #ffd700;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+}
+
+.skill-desc {
+  font-family: 'Philosopher', sans-serif;
+  font-size: 12px;
+  color: rgba(200, 220, 255, 0.7);
+  line-height: 1.4;
+}

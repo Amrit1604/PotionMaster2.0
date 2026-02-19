@@ -23,9 +23,27 @@ export async function apiHealth() {
 }
 
 export async function apiLogin(username: string, password: string) {
-  return request<{ token: string; username: string }>('/login', {
+  return request<{ token: string; username: string; expiresAt: number }>('/login', {
     method: 'POST',
     body: JSON.stringify({ username, password }),
+  });
+}
+
+export async function apiRefresh(token: string) {
+  return request<{ token: string; expiresAt: number }>('/refresh', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
+export async function apiLogout(token: string) {
+  return request<{ status: string }>('/logout', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
   });
 }
 
@@ -69,6 +87,42 @@ export async function apiQuests(token: string) {
   });
 }
 
+export async function apiQuestsAvailable(token: string) {
+  return request<{
+    available: {
+      id: string;
+      name: string;
+      description: string;
+      type: string;
+      reward: string;
+    }[];
+  }>('/quests/available', {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
+export async function apiQuestsAccept(token: string, questId: string) {
+  return request<{ status: string; id: string; name: string; reward: string }>('/quests/accept', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ questId }),
+  });
+}
+
+export async function apiQuestsComplete(token: string, questId: string) {
+  return request<{ status: string; id: string; name: string; reward: string }>('/quests/complete', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ questId }),
+  });
+}
+
 export async function apiInventory(token: string) {
   return request<{ potions: string[]; ingredients: string[] }>('/inventory', {
     headers: {
@@ -101,6 +155,27 @@ export async function apiStats(token: string) {
   });
 }
 
+export async function apiStatsSync(
+  token: string,
+  payload: { credits?: number; health?: number; defeatedMonsters?: number },
+) {
+  return request<{
+    level: number;
+    gameLevel: number;
+    experience: number;
+    credits: number;
+    health: number;
+    defeatedMonsters: number;
+    potionsCount: number;
+  }>('/stats/sync', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function apiCombatSummary(token: string) {
   return request<{
     defeatedMonsters: number;
@@ -114,8 +189,39 @@ export async function apiCombatSummary(token: string) {
   });
 }
 
-export async function apiCraft(token: string, payload: { action: string }) {
-  return request<{ status?: string }>('/craft', {
+export async function apiCombatAttack(token: string, potionName: string) {
+  return request<{
+    monsterName: string;
+    monsterHealthStart: number;
+    monsterHealthEnd: number;
+    damageDealt: number;
+    healthLost: number;
+    healthGained: number;
+    victory: boolean;
+    rewardIngredient: string;
+    rewardCredits: number;
+  }>('/combat/attack', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ potionName }),
+  });
+}
+
+export async function apiCraft(token: string, ingredients: string[]) {
+  const payload: Record<string, string> = { action: 'brew' };
+  ingredients.forEach((ingredient, index) => {
+    payload[`ingredient${index + 1}`] = ingredient;
+  });
+
+  return request<{
+    status: string;
+    potionName: string;
+    effect: string;
+    damage: number;
+    incHealth: number;
+  }>('/craft', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,

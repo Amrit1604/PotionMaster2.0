@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import DSA.ArrayList;
 
 public class PotionMasterServer {
     private static final int PORT = 5050;
@@ -47,10 +48,15 @@ public class PotionMasterServer {
         server.createContext(API_PREFIX + "/profile", new ProfileHandler());
         server.createContext(API_PREFIX + "/potions", new PotionsHandler());
         server.createContext(API_PREFIX + "/quests", new QuestsHandler());
+        server.createContext(API_PREFIX + "/quests/available", new QuestsAvailableHandler());
+        server.createContext(API_PREFIX + "/quests/accept", new QuestsAcceptHandler());
+        server.createContext(API_PREFIX + "/quests/complete", new QuestsCompleteHandler());
         server.createContext(API_PREFIX + "/inventory", new InventoryHandler());
         server.createContext(API_PREFIX + "/ingredients", new IngredientsHandler());
         server.createContext(API_PREFIX + "/stats", new StatsHandler());
+        server.createContext(API_PREFIX + "/stats/sync", new StatsSyncHandler());
         server.createContext(API_PREFIX + "/combat/summary", new CombatSummaryHandler());
+        server.createContext(API_PREFIX + "/combat/attack", new CombatAttackHandler());
         server.createContext(API_PREFIX + "/craft", new CraftHandler());
         server.setExecutor(null);
         server.start();
@@ -157,6 +163,7 @@ public class PotionMasterServer {
                 return;
             }
 
+            accountManager.logout(session.username);
             sessions.remove(session.token);
             respondJson(exchange, 200, "{\"status\":\"logged_out\"}");
         }
@@ -291,6 +298,134 @@ public class PotionMasterServer {
         }
     }
 
+    private class QuestsAvailableHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if (handleCors(exchange)) {
+                return;
+            }
+            if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+                respondJson(exchange, 405, "{\"error\":\"Method not allowed\"}");
+                return;
+            }
+
+            PlayerAccount account = getAuthorizedAccount(exchange);
+            if (account == null) {
+                respondJson(exchange, 401, "{\"error\":\"Unauthorized\"}");
+                return;
+            }
+
+            ArrayList<GameService.QuestInfo> quests = gameService.getAvailableQuests(account);
+            StringBuilder builder = new StringBuilder();
+            builder.append("{\"available\":[");
+            for (int i = 0; i < quests.size(); i++) {
+                GameService.QuestInfo quest = quests.get(i);
+                builder.append("{")
+                    .append("\"id\":\"").append(escape(quest.getId())).append("\",")
+                    .append("\"name\":\"").append(escape(quest.getName())).append("\",")
+                    .append("\"description\":\"").append(escape(quest.getDescription())).append("\",")
+                    .append("\"type\":\"").append(escape(quest.getType())).append("\",")
+                    .append("\"reward\":\"").append(escape(quest.getReward())).append("\"")
+                    .append("}");
+                if (i < quests.size() - 1) {
+                    builder.append(",");
+                }
+            }
+            builder.append("]}");
+            respondJson(exchange, 200, builder.toString());
+        }
+    }
+
+    private class QuestsAcceptHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if (handleCors(exchange)) {
+                return;
+            }
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                respondJson(exchange, 405, "{\"error\":\"Method not allowed\"}");
+                return;
+            }
+
+            PlayerAccount account = getAuthorizedAccount(exchange);
+            if (account == null) {
+                respondJson(exchange, 401, "{\"error\":\"Unauthorized\"}");
+                return;
+            }
+
+            String body = readBody(exchange.getRequestBody());
+            Map<String, String> payload = parseJsonObject(body);
+            String questId = payload.get("questId");
+
+            GameService.QuestActionResult result = gameService.acceptQuest(account, questId);
+            if (!result.isSuccess()) {
+                respondJson(exchange, 400, "{\"error\":\"" + escape(result.getMessage()) + "\"}");
+                return;
+            }
+
+            try {
+                accountManager.saveAccount(account);
+            } catch (IOException e) {
+                respondJson(exchange, 500, "{\"error\":\"Failed to save quest\"}");
+                return;
+            }
+
+            GameService.QuestInfo quest = result.getQuest();
+            String json = "{" +
+                "\"status\":\"accepted\"," +
+                "\"id\":\"" + escape(quest.getId()) + "\"," +
+                "\"name\":\"" + escape(quest.getName()) + "\"," +
+                "\"reward\":\"" + escape(quest.getReward()) + "\"" +
+                "}";
+            respondJson(exchange, 200, json);
+        }
+    }
+
+    private class QuestsCompleteHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if (handleCors(exchange)) {
+                return;
+            }
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                respondJson(exchange, 405, "{\"error\":\"Method not allowed\"}");
+                return;
+            }
+
+            PlayerAccount account = getAuthorizedAccount(exchange);
+            if (account == null) {
+                respondJson(exchange, 401, "{\"error\":\"Unauthorized\"}");
+                return;
+            }
+
+            String body = readBody(exchange.getRequestBody());
+            Map<String, String> payload = parseJsonObject(body);
+            String questId = payload.get("questId");
+
+            GameService.QuestActionResult result = gameService.completeQuest(account, questId);
+            if (!result.isSuccess()) {
+                respondJson(exchange, 400, "{\"error\":\"" + escape(result.getMessage()) + "\"}");
+                return;
+            }
+
+            try {
+                accountManager.saveAccount(account);
+            } catch (IOException e) {
+                respondJson(exchange, 500, "{\"error\":\"Failed to save quest completion\"}");
+                return;
+            }
+
+            GameService.QuestInfo quest = result.getQuest();
+            String json = "{" +
+                "\"status\":\"completed\"," +
+                "\"id\":\"" + escape(quest.getId()) + "\"," +
+                "\"name\":\"" + escape(quest.getName()) + "\"," +
+                "\"reward\":\"" + escape(quest.getReward()) + "\"" +
+                "}";
+            respondJson(exchange, 200, json);
+        }
+    }
+
     private class InventoryHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -422,6 +557,110 @@ public class PotionMasterServer {
         }
     }
 
+    private class CombatAttackHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if (handleCors(exchange)) {
+                return;
+            }
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                respondJson(exchange, 405, "{\"error\":\"Method not allowed\"}");
+                return;
+            }
+
+            PlayerAccount account = getAuthorizedAccount(exchange);
+            if (account == null) {
+                respondJson(exchange, 401, "{\"error\":\"Unauthorized\"}");
+                return;
+            }
+
+            String body = readBody(exchange.getRequestBody());
+            Map<String, String> payload = parseJsonObject(body);
+            String potionName = payload.get("potionName");
+
+            GameService.CombatResult result = gameService.fight(account, potionName);
+            if (!result.isSuccess()) {
+                respondJson(exchange, 400, "{\"error\":\"" + escape(result.getMessage()) + "\"}");
+                return;
+            }
+
+            try {
+                accountManager.saveAccount(account);
+            } catch (IOException e) {
+                respondJson(exchange, 500, "{\"error\":\"Failed to save combat result\"}");
+                return;
+            }
+
+            String json = "{" +
+                "\"monsterName\":\"" + escape(result.getMonsterName()) + "\"," +
+                "\"monsterHealthStart\":" + result.getMonsterHealthStart() + "," +
+                "\"monsterHealthEnd\":" + result.getMonsterHealthEnd() + "," +
+                "\"damageDealt\":" + result.getDamageDealt() + "," +
+                "\"healthLost\":" + result.getHealthLost() + "," +
+                "\"healthGained\":" + result.getHealthGained() + "," +
+                "\"victory\":" + result.isVictory() + "," +
+                "\"rewardIngredient\":\"" + escape(result.getRewardIngredient()) + "\"," +
+                "\"rewardCredits\":" + result.getRewardCredits() +
+                "}";
+            respondJson(exchange, 200, json);
+        }
+    }
+
+    private class StatsSyncHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if (handleCors(exchange)) {
+                return;
+            }
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                respondJson(exchange, 405, "{\"error\":\"Method not allowed\"}");
+                return;
+            }
+
+            PlayerAccount account = getAuthorizedAccount(exchange);
+            if (account == null) {
+                respondJson(exchange, 401, "{\"error\":\"Unauthorized\"}");
+                return;
+            }
+
+            String body = readBody(exchange.getRequestBody());
+            Map<String, String> payload = parseJsonObject(body);
+
+            Integer credits = parseInt(payload.get("credits"));
+            Integer health = parseInt(payload.get("health"));
+            Integer defeated = parseInt(payload.get("defeatedMonsters"));
+
+            if (credits != null) {
+                account.setCredits(credits);
+            }
+            if (health != null) {
+                account.setHealthPoints(health);
+            }
+            if (defeated != null) {
+                account.setDefeatedMonsters(defeated);
+            }
+
+            try {
+                accountManager.saveAccount(account);
+            } catch (IOException e) {
+                respondJson(exchange, 500, "{\"error\":\"Failed to save stats\"}");
+                return;
+            }
+
+            GameService.StatsData stats = gameService.getStats(account);
+            String json = "{" +
+                "\"level\":" + stats.getLevel() + "," +
+                "\"gameLevel\":" + stats.getGameLevel() + "," +
+                "\"experience\":" + stats.getExperience() + "," +
+                "\"credits\":" + stats.getCredits() + "," +
+                "\"health\":" + stats.getHealth() + "," +
+                "\"defeatedMonsters\":" + stats.getDefeatedMonsters() + "," +
+                "\"potionsCount\":" + stats.getPotionsCount() +
+                "}";
+            respondJson(exchange, 200, json);
+        }
+    }
+
     private class CraftHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
@@ -439,8 +678,32 @@ public class PotionMasterServer {
                 return;
             }
 
-            String message = gameService.craft(account, "brew");
-            respondJson(exchange, 501, "{\"error\":\"" + escape(message) + "\"}");
+            String body = readBody(exchange.getRequestBody());
+            Map<String, String> payload = parseJsonObject(body);
+            String action = payload.getOrDefault("action", "brew");
+            ArrayList<String> ingredients = extractIngredients(payload);
+
+            GameService.CraftResult result = gameService.craft(account, action, ingredients);
+            if (!result.isSuccess()) {
+                respondJson(exchange, 400, "{\"error\":\"" + escape(result.getMessage()) + "\"}");
+                return;
+            }
+
+            try {
+                accountManager.saveAccount(account);
+            } catch (IOException e) {
+                respondJson(exchange, 500, "{\"error\":\"Failed to save crafting result\"}");
+                return;
+            }
+
+            String json = "{" +
+                "\"status\":\"" + escape(result.getStatus()) + "\"," +
+                "\"potionName\":\"" + escape(result.getPotionName()) + "\"," +
+                "\"effect\":\"" + escape(result.getEffect()) + "\"," +
+                "\"damage\":" + result.getDamage() + "," +
+                "\"incHealth\":" + result.getIncHealth() +
+                "}";
+            respondJson(exchange, 200, json);
         }
     }
 
@@ -538,6 +801,28 @@ public class PotionMasterServer {
             return trimmed.substring(1, trimmed.length() - 1);
         }
         return trimmed;
+    }
+
+    private Integer parseInt(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private ArrayList<String> extractIngredients(Map<String, String> payload) {
+        ArrayList<String> ingredients = new ArrayList<>();
+        for (Map.Entry<String, String> entry : payload.entrySet()) {
+            String key = entry.getKey();
+            if (key.startsWith("ingredient") && entry.getValue() != null && !entry.getValue().isBlank()) {
+                ingredients.add(entry.getValue());
+            }
+        }
+        return ingredients;
     }
 
     private String escape(String value) {

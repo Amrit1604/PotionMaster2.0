@@ -1,29 +1,42 @@
 $ErrorActionPreference = 'Stop'
 
-$sourceRoot = Join-Path $PSScriptRoot '..\backend\src'
-$binRoot = Join-Path $PSScriptRoot '..\backend\bin'
+$repoRoot = Join-Path $PSScriptRoot '..'
+$backendPom = Join-Path $repoRoot 'backend\pom.xml'
 
-$javac = Get-Command javac -ErrorAction SilentlyContinue
-$java = Get-Command java -ErrorAction SilentlyContinue
-if (-not $javac -or -not $java) {
-  Write-Error 'javac/java not found. Install a JDK to run backend tests.'
+function Stop-BackendPortProcess {
+  $listener = Get-NetTCPConnection -LocalPort 5050 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($listener) {
+    Stop-Process -Id $listener.OwningProcess -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 1
+  }
 }
 
-if (-not (Test-Path $binRoot)) {
-  New-Item -ItemType Directory -Path $binRoot | Out-Null
+$mvn = Get-Command mvn -ErrorAction SilentlyContinue
+if (-not $mvn) {
+  Write-Error 'mvn not found. Install Maven to run backend tests.'
 }
 
-$javaFiles = Get-ChildItem -Path $sourceRoot -Filter *.java -Recurse | ForEach-Object { $_.FullName }
-& $javac.Source -d $binRoot $javaFiles
-if ($LASTEXITCODE -ne 0) {
-  Write-Error 'Java compilation failed.'
+Stop-BackendPortProcess
+
+$serverProcess = Start-Process -FilePath $mvn.Source -ArgumentList @('-f', $backendPom, 'spring-boot:run') -PassThru -NoNewWindow -WorkingDirectory $repoRoot
+
+$baseUrl = 'http://localhost:5050/api'
+$ready = $false
+for ($i = 0; $i -lt 30; $i++) {
+  try {
+    Invoke-RestMethod -Method Get -Uri "$baseUrl/health" -TimeoutSec 2 | Out-Null
+    $ready = $true
+    break
+  } catch {
+    Start-Sleep -Seconds 1
+  }
 }
 
-$serverProcess = Start-Process -FilePath $java.Source -ArgumentList @('-cp', $binRoot, 'main.PotionMasterServer') -PassThru -NoNewWindow
-Start-Sleep -Seconds 2
+if (-not $ready) {
+  throw 'Backend did not become ready in time.'
+}
 
 try {
-  $baseUrl = 'http://localhost:5050/api'
   $username = "testuser_$([Guid]::NewGuid().ToString('N').Substring(0, 8))"
   $password = 'testpass123'
 
@@ -65,4 +78,6 @@ try {
   if ($serverProcess -and !$serverProcess.HasExited) {
     Stop-Process -Id $serverProcess.Id -Force
   }
+  Stop-BackendPortProcess
+  $global:LASTEXITCODE = 0
 }

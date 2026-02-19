@@ -99,6 +99,51 @@
       }
     },
     {
+      "path": "/quests/available",
+      "method": "GET",
+      "authRequired": true,
+      "request": null,
+      "response": {
+        "available": [
+          {
+            "id": "string",
+            "name": "string",
+            "description": "string",
+            "type": "string",
+            "reward": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "/quests/accept",
+      "method": "POST",
+      "authRequired": true,
+      "request": {
+        "questId": "string"
+      },
+      "response": {
+        "status": "accepted",
+        "id": "string",
+        "name": "string",
+        "reward": "string"
+      }
+    },
+    {
+      "path": "/quests/complete",
+      "method": "POST",
+      "authRequired": true,
+      "request": {
+        "questId": "string"
+      },
+      "response": {
+        "status": "completed",
+        "id": "string",
+        "name": "string",
+        "reward": "string"
+      }
+    },
+    {
       "path": "/inventory",
       "method": "GET",
       "authRequired": true,
@@ -133,6 +178,25 @@
       }
     },
     {
+      "path": "/stats/sync",
+      "method": "POST",
+      "authRequired": true,
+      "request": {
+        "credits": 0,
+        "health": 100,
+        "defeatedMonsters": 0
+      },
+      "response": {
+        "level": 1,
+        "gameLevel": 1,
+        "experience": 0,
+        "credits": 0,
+        "health": 100,
+        "defeatedMonsters": 0,
+        "potionsCount": 0
+      }
+    },
+    {
       "path": "/combat/summary",
       "method": "GET",
       "authRequired": true,
@@ -145,14 +209,39 @@
       }
     },
     {
+      "path": "/combat/attack",
+      "method": "POST",
+      "authRequired": true,
+      "request": {
+        "potionName": "string"
+      },
+      "response": {
+        "monsterName": "string",
+        "monsterHealthStart": 0,
+        "monsterHealthEnd": 0,
+        "damageDealt": 0,
+        "healthLost": 0,
+        "healthGained": 0,
+        "victory": true,
+        "rewardIngredient": "string",
+        "rewardCredits": 0
+      }
+    },
+    {
       "path": "/craft",
       "method": "POST",
       "authRequired": true,
       "request": {
-        "action": "string"
+        "action": "string",
+        "ingredient1": "string",
+        "ingredient2": "string"
       },
       "response": {
-        "status": "string"
+        "status": "string",
+        "potionName": "string",
+        "effect": "string",
+        "damage": 0,
+        "incHealth": 0
       }
     }
   ]

@@ -110,6 +110,12 @@ public class AccountManager {
             writer.println("experience=" + account.getXp());
             writer.println("credits=" + account.getCredits());
             writer.println("health=" + account.getHealthPoints());
+            writer.println("defeatedMonsters=" + account.getPlayer().getDefeatedMonsters());
+            
+            ArrayList<String> ingredients = account.getIngredientList();
+            if (!ingredients.isEmpty()) {
+                writer.println("ingedientList=" + String.join(",", ingredients));
+            }
             
             // Write brewed potions if any
             ArrayList<String> potions = account.getPotions();

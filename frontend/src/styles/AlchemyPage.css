@@ -1,0 +1,540 @@
+/* ═══════════════════════════════════════════
+   ⚗️ ALCHEMY LABORATORY - Brewing Interface
+   Purple & Green • Bubbling Cauldron
+   ═══════════════════════════════════════════ */
+
+.alchemy-page {
+  position: relative;
+  min-height: 100vh;
+  padding: 30px 4vw 120px;
+  overflow: hidden;
+}
+
+/* ── Floating particles ── */
+.alchemy-particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.alch-particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #7fff00, transparent);
+  box-shadow: 0 0 12px #7fff00, 0 0 24px rgba(127, 255, 0, 0.4);
+  animation: alchFloat 6s ease-in-out infinite;
+  opacity: 0;
+}
+
+.alch-particle:nth-child(odd) {
+  background: radial-gradient(circle, #bf5fff, transparent);
+  box-shadow: 0 0 12px #bf5fff, 0 0 24px rgba(191, 95, 255, 0.4);
+}
+
+@keyframes alchFloat {
+  0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+  15%  { opacity: 0.8; }
+  85%  { opacity: 0.8; }
+  100% { transform: translateY(-80px) scale(1.2); opacity: 0; }
+}
+
+/* ── Header ── */
+.alchemy-header {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: 40px;
+  animation: fadeSlideDown 0.8s ease;
+}
+
+@keyframes fadeSlideDown {
+  from { opacity: 0; transform: translateY(-30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.alchemy-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(32px, 5vw, 56px);
+  margin: 0;
+  background: linear-gradient(135deg, #7fff00, #00ff88, #bf5fff);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 20px rgba(127, 255, 0, 0.6));
+  animation: alchGradient 4s ease infinite;
+}
+
+@keyframes alchGradient {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+.alchemy-subtitle {
+  font-family: 'MedievalSharp', serif;
+  font-size: 16px;
+  color: rgba(127, 255, 0, 0.8);
+  letter-spacing: 2px;
+  text-shadow: 0 0 15px rgba(127, 255, 0, 0.5);
+  margin-top: 8px;
+}
+
+/* ── Layout: Ingredients | Cauldron | Potions ── */
+.alchemy-layout {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 320px 1fr;
+  gap: 30px;
+  max-width: 1400px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .alchemy-layout {
+    grid-template-columns: 1fr;
+    max-width: 600px;
+  }
+  .cauldron-section { order: -1; }
+}
+
+/* ── Panel (Ingredients / Potions) ── */
+.alchemy-panel {
+  background: linear-gradient(160deg, rgba(15, 8, 30, 0.92), rgba(25, 12, 45, 0.88));
+  border: 2px solid rgba(127, 255, 0, 0.25);
+  border-radius: 20px;
+  padding: 24px;
+  backdrop-filter: blur(12px);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.7),
+    inset 0 0 40px rgba(127, 255, 0, 0.05);
+  animation: panelEnter 0.6s ease both;
+}
+
+.ingredients-panel { animation-delay: 0.1s; }
+.potions-panel     { animation-delay: 0.3s; }
+
+@keyframes panelEnter {
+  from { opacity: 0; transform: translateY(30px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.panel-title-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(127, 255, 0, 0.2);
+}
+
+.panel-title-bar .panel-icon {
+  font-size: 28px;
+  filter: drop-shadow(0 0 10px rgba(127, 255, 0, 0.7));
+}
+
+.panel-title-bar h2 {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 20px;
+  color: #7fff00;
+  text-shadow: 0 0 12px rgba(127, 255, 0, 0.5);
+  flex: 1;
+}
+
+.panel-count {
+  background: rgba(127, 255, 0, 0.2);
+  border: 1px solid rgba(127, 255, 0, 0.4);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: #7fff00;
+  box-shadow: 0 0 15px rgba(127, 255, 0, 0.3);
+}
+
+/* ── Ingredient / Potion Grid ── */
+.ingredients-grid,
+.potions-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ingredient-card,
+.potion-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: rgba(10, 5, 20, 0.7);
+  border: 2px solid rgba(127, 255, 0, 0.2);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.ingredient-card:hover,
+.potion-card:hover {
+  border-color: rgba(127, 255, 0, 0.6);
+  transform: translateX(6px);
+  box-shadow: 0 0 25px rgba(127, 255, 0, 0.25);
+}
+
+.ingredient-card.selected {
+  border-color: #7fff00;
+  background: rgba(127, 255, 0, 0.12);
+  box-shadow: 0 0 30px rgba(127, 255, 0, 0.4), inset 0 0 20px rgba(127, 255, 0, 0.08);
+}
+
+.ingredient-glow,
+.potion-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 20% 50%, rgba(127, 255, 0, 0.08), transparent 70%);
+  pointer-events: none;
+}
+
+.ingredient-icon,
+.potion-bottle {
+  font-size: 28px;
+  filter: drop-shadow(0 0 8px rgba(127, 255, 0, 0.6));
+  flex-shrink: 0;
+}
+
+.ingredient-name,
+.potion-name {
+  font-family: 'Philosopher', sans-serif;
+  font-size: 15px;
+  color: #ffecd1;
+  flex: 1;
+}
+
+.ingredient-badge {
+  width: 26px;
+  height: 26px;
+  background: #7fff00;
+  color: #0a0514;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 14px;
+  box-shadow: 0 0 15px rgba(127, 255, 0, 0.7);
+  animation: badgePop 0.3s ease;
+}
+
+@keyframes badgePop {
+  0%   { transform: scale(0); }
+  60%  { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.potion-rarity {
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(191, 95, 255, 0.8);
+  font-family: 'MedievalSharp', serif;
+}
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center;
+  padding: 30px 20px;
+  color: rgba(255, 236, 209, 0.5);
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  opacity: 0.4;
+}
+
+.empty-state p {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.empty-hint {
+  font-size: 12px !important;
+  color: rgba(127, 255, 0, 0.5) !important;
+}
+
+/* ═══════════════════════════════
+   🔥 THE CAULDRON
+   ═══════════════════════════════ */
+
+.cauldron-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  animation: panelEnter 0.5s ease both 0.2s;
+}
+
+.cauldron {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  transition: transform 0.3s ease;
+}
+
+.cauldron:hover { transform: scale(1.05); }
+
+.cauldron-body {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 180px;
+  background: linear-gradient(180deg, #1a1a2e, #16213e, #0f3460);
+  border-radius: 0 0 50% 50% / 0 0 60% 60%;
+  border: 4px solid #2c3e50;
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.8),
+    inset 0 -30px 40px rgba(127, 255, 0, 0.15),
+    0 0 60px rgba(127, 255, 0, 0.2);
+  overflow: hidden;
+}
+
+/* Rim of the cauldron */
+.cauldron-body::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -12px;
+  right: -12px;
+  height: 20px;
+  background: linear-gradient(180deg, #4a4a4a, #2c2c2c, #1a1a1a);
+  border-radius: 50%;
+  border: 3px solid #5a5a5a;
+  box-shadow: 0 0 20px rgba(127, 255, 0, 0.3);
+}
+
+/* Liquid surface */
+.cauldron-liquid {
+  position: absolute;
+  bottom: 0;
+  left: 5%;
+  right: 5%;
+  height: 65%;
+  background: linear-gradient(180deg,
+    rgba(127, 255, 0, 0.7),
+    rgba(0, 200, 100, 0.6),
+    rgba(80, 0, 180, 0.5)
+  );
+  border-radius: 0 0 50% 50%;
+  animation: liquidWave 3s ease-in-out infinite;
+  box-shadow: inset 0 10px 30px rgba(127, 255, 0, 0.4);
+}
+
+@keyframes liquidWave {
+  0%, 100% { transform: scaleX(1) scaleY(1); }
+  50%      { transform: scaleX(1.02) scaleY(1.05); }
+}
+
+.cauldron.brewing .cauldron-liquid {
+  animation: liquidBoil 0.4s ease-in-out infinite;
+  background: linear-gradient(180deg,
+    rgba(255, 200, 0, 0.8),
+    rgba(255, 100, 0, 0.7),
+    rgba(200, 0, 150, 0.6)
+  );
+}
+
+@keyframes liquidBoil {
+  0%, 100% { transform: scaleX(1) scaleY(1); }
+  25%      { transform: scaleX(1.03) scaleY(1.08); }
+  75%      { transform: scaleX(0.97) scaleY(1.04); }
+}
+
+/* Bubbles */
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%,
+    rgba(255, 255, 255, 0.6),
+    rgba(127, 255, 0, 0.3),
+    transparent
+  );
+  animation: bubbleRise 3s ease-in-out infinite;
+}
+
+.b1 { width: 16px; height: 16px; left: 25%; bottom: 10%; animation-delay: 0s; }
+.b2 { width: 12px; height: 12px; left: 55%; bottom: 5%;  animation-delay: 0.8s; }
+.b3 { width: 20px; height: 20px; left: 40%; bottom: 15%; animation-delay: 1.6s; }
+.b4 { width: 10px; height: 10px; left: 70%; bottom: 8%;  animation-delay: 2.2s; }
+.b5 { width: 14px; height: 14px; left: 15%; bottom: 12%; animation-delay: 0.4s; }
+
+@keyframes bubbleRise {
+  0%   { transform: translateY(0) scale(0.5); opacity: 0; }
+  20%  { opacity: 0.8; }
+  80%  { opacity: 0.6; }
+  100% { transform: translateY(-80px) scale(1.2); opacity: 0; }
+}
+
+.cauldron.brewing .bubble { animation-duration: 0.8s; }
+
+/* Steam */
+.cauldron-steam {
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 160px;
+  height: 80px;
+  pointer-events: none;
+}
+
+.steam {
+  position: absolute;
+  bottom: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(200, 200, 200, 0.15);
+  filter: blur(8px);
+  animation: steamRise 4s ease-out infinite;
+}
+
+.s1 { left: 30%; animation-delay: 0s; }
+.s2 { left: 50%; animation-delay: 1.2s; }
+.s3 { left: 70%; animation-delay: 2.4s; }
+
+@keyframes steamRise {
+  0%   { transform: translateY(0) scaleX(1); opacity: 0.5; }
+  100% { transform: translateY(-100px) scaleX(2.5); opacity: 0; }
+}
+
+.cauldron.brewing .steam { animation-duration: 1.5s; }
+
+/* Cauldron glow on floor */
+.cauldron-glow {
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 250px;
+  height: 60px;
+  background: radial-gradient(ellipse, rgba(127, 255, 0, 0.35), transparent 70%);
+  filter: blur(10px);
+  animation: cauldronGlow 3s ease-in-out infinite;
+}
+
+@keyframes cauldronGlow {
+  0%, 100% { opacity: 0.6; }
+  50%      { opacity: 1; }
+}
+
+.cauldron.brewing .cauldron-glow {
+  background: radial-gradient(ellipse, rgba(255, 200, 0, 0.5), transparent 70%);
+}
+
+/* ── Brew Button ── */
+.brew-button {
+  position: relative;
+  padding: 18px 50px;
+  font-family: 'Cinzel', serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #228B22, #32CD32, #7fff00);
+  background-size: 200% 200%;
+  border: 3px solid rgba(127, 255, 0, 0.8);
+  border-radius: 16px;
+  color: #0a0514;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    0 8px 30px rgba(127, 255, 0, 0.5),
+    0 0 50px rgba(127, 255, 0, 0.3);
+  transition: all 0.3s ease;
+  animation: brewBtnGradient 3s ease infinite;
+}
+
+@keyframes brewBtnGradient {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+.brew-button:hover:not(:disabled) {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow:
+    0 14px 50px rgba(127, 255, 0, 0.7),
+    0 0 80px rgba(127, 255, 0, 0.5);
+}
+
+.brew-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  filter: grayscale(0.6);
+  transform: none !important;
+}
+
+.brew-button.brewing {
+  animation: brewPulse 0.5s ease-in-out infinite;
+  background: linear-gradient(135deg, #ff8c00, #ffd700, #ff4500);
+}
+
+@keyframes brewPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.08); }
+}
+
+.brew-text {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.brew-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transform: translateX(-100%);
+  transition: 0.6s;
+}
+
+.brew-button:hover .brew-shine {
+  transform: translateX(100%);
+}
+
+/* ── Brew Status ── */
+.brew-status {
+  padding: 14px 24px;
+  background: rgba(15, 8, 30, 0.9);
+  border: 2px solid rgba(127, 255, 0, 0.3);
+  border-radius: 12px;
+  color: rgba(255, 236, 209, 0.9);
+  text-align: center;
+  font-family: 'MedievalSharp', serif;
+  font-size: 14px;
+  animation: statusPop 0.4s ease;
+  max-width: 300px;
+}
+
+.brew-status.success {
+  border-color: rgba(127, 255, 0, 0.7);
+  background: rgba(127, 255, 0, 0.1);
+  color: #7fff00;
+  box-shadow: 0 0 30px rgba(127, 255, 0, 0.3);
+}
+
+@keyframes statusPop {
+  0%   { opacity: 0; transform: translateY(10px) scale(0.9); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
